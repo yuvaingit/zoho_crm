@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Zoho Creator - Parent Portal Dashboard Widget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px; }
+
+    .portal-container { max-width: 1100px; margin: 0 auto; }
+
+    /* Header Profile Card */
+    .header-card {
+      background: linear-gradient(135deg, #1e1b4b 0%, #31103f 100%);
+      color: #ffffff;
+      padding: 28px;
+      border-radius: var(--radius);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      margin-bottom: 24px;
+    }
+
+    .student-info { display: flex; align-items: center; gap: 20px; }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: var(--primary); display: flex; align-items: center;
+      justify-content: center; font-size: 1.6rem; font-weight: 700; color: white;
+    }
+
+    .student-details h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+    .student-details p { color: #cbd5e1; font-size: 0.95rem; }
+
+    .status-badge {
+      padding: 6px 16px; border-radius: 20px; font-weight: 600; font-size: 0.85rem;
+      text-transform: uppercase; background: rgba(16, 185, 129, 0.2); color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .status-badge.risk { background: rgba(239, 68, 68, 0.2); color: #f87171; border-color: rgba(248, 113, 113, 0.4); }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--card-bg); padding: 20px; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+    .stat-card .label { font-size: 0.85rem; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+    .stat-card .value { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+
+    /* Navigation Tabs */
+    .nav-tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+    .tab-btn {
+      padding: 12px 20px; font-size: 0.95rem; font-weight: 600; color: var(--muted);
+      background: none; border: none; cursor: pointer; border-bottom: 3px solid transparent;
+      margin-bottom: -2px; transition: all 0.2s;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Tab Content Panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Table Styling */
+    .data-table {
+      width: 100%; border-collapse: collapse; background: var(--card-bg);
+      border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);
+    }
+    .data-table th, .data-table td { padding: 14px 18px; text-align: left; font-size: 0.9rem; }
+    .data-table th { background: #f1f5f9; color: #475569; font-weight: 600; }
+    .data-table tr:not(:last-child) { border-bottom: 1px solid var(--border); }
+
+    .tag { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+    .tag-pass { background: #d1fae5; color: #047857; }
+    .tag-fail { background: #fee2e2; color: #b91c1c; }
+    .tag-present { background: #d1fae5; color: #047857; }
+    .tag-absent { background: #fee2e2; color: #b91c1c; }
+  </style>
+</head>
+<body>
+
+<div class="portal-container">
+  
+  <!-- Header Profile Card -->
+  <div class="header-card">
+    <div class="student-info">
+      <div class="avatar">RS</div>
+      <div class="student-details">
+        <h2>Rahul Sharma</h2>
+        <p>Student ID: <strong>STU-2026-0042</strong> | Grade 10 - Section A | Roll No: R-2026-0042</p>
+        <p style="margin-top: 4px; font-size: 0.85rem; color: #a5b4fc;">Parent: Vikram Sharma (parent@example.com)</p>
+      </div>
+    </div>
+    <div>
+      <span class="status-badge">Good Standing</span>
+    </div>
+  </div>
+
+  <!-- Key Metrics Bar -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">Overall Attendance</div>
+      <div class="value" style="color: var(--success);">94.5%</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Academic Cumulative Avg</div>
+      <div class="value" style="color: var(--primary);">86.2%</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Total Fee</div>
+      <div class="value">₹ 75,000</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Outstanding Balance</div>
+      <div class="value" style="color: var(--success);">₹ 0 (Paid)</div>
+    </div>
+  </div>
+
+  <!-- Tabs Header -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('attendance')">📅 Attendance History</button>
+    <button class="tab-btn" onclick="switchTab('exams')">📝 Examination Marks</button>
+    <button class="tab-btn" onclick="switchTab('fees')">💳 Fee Ledger</button>
+    <button class="tab-btn" onclick="switchTab('profile')">👤 Student Profile</button>
+  </div>
+
+  <!-- PANEL 1: Attendance -->
+  <div id="attendance" class="tab-panel active">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Day</th>
+          <th>Status</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>31-Aug-2026</td><td>Monday</td><td><span class="tag tag-present">Present</span></td><td>On time</td></tr>
+        <tr><td>28-Aug-2026</td><td>Friday</td><td><span class="tag tag-present">Present</span></td><td>On time</td></tr>
+        <tr><td>27-Aug-2026</td><td>Thursday</td><td><span class="tag tag-present">Present</span></td><td>On time</td></tr>
+        <tr><td>26-Aug-2026</td><td>Wednesday</td><td><span class="tag tag-absent">Absent</span></td><td>Medical Leave Approved</td></tr>
+        <tr><td>25-Aug-2026</td><td>Tuesday</td><td><span class="tag tag-present">Present</span></td><td>On time</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PANEL 2: Exam Marks -->
+  <div id="exams" class="tab-panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Exam Name</th>
+          <th>Subject</th>
+          <th>Marks Obtained</th>
+          <th>Max Marks</th>
+          <th>Percentage</th>
+          <th>Grade</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Mid-Term 2026</td><td>Mathematics</td><td>92</td><td>100</td><td>92%</td><td>A+</td><td><span class="tag tag-pass">Pass</span></td></tr>
+        <tr><td>Mid-Term 2026</td><td>Physics</td><td>85</td><td>100</td><td>85%</td><td>A</td><td><span class="tag tag-pass">Pass</span></td></tr>
+        <tr><td>Mid-Term 2026</td><td>Chemistry</td><td>88</td><td>100</td><td>88%</td><td>A</td><td><span class="tag tag-pass">Pass</span></td></tr>
+        <tr><td>Mid-Term 2026</td><td>English</td><td>80</td><td>100</td><td>80%</td><td>A</td><td><span class="tag tag-pass">Pass</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PANEL 3: Fee Ledger -->
+  <div id="fees" class="tab-panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Installment Date</th>
+          <th>Fee Component</th>
+          <th>Amount Paid</th>
+          <th>Payment Method</th>
+          <th>Receipt No</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>15-Jul-2026</td><td>Term 1 Tuition Fee</td><td>₹ 37,500</td><td>Online UPI</td><td>REC-2026-091</td><td><span class="tag tag-pass">Paid</span></td></tr>
+        <tr><td>15-Aug-2026</td><td>Term 2 Tuition Fee</td><td>₹ 37,500</td><td>Bank Transfer</td><td>REC-2026-142</td><td><span class="tag tag-pass">Paid</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PANEL 4: Profile Details -->
+  <div id="profile" class="tab-panel">
+    <table class="data-table">
+      <tbody>
+        <tr><td style="font-weight:600; width: 220px;">Full Name</td><td>Rahul Sharma</td></tr>
+        <tr><td style="font-weight:600;">Date of Birth</td><td>15-May-2010</td></tr>
+        <tr><td style="font-weight:600;">Current Academic Year</td><td>2026-2027</td></tr>
+        <tr><td style="font-weight:600;">Current Class & Section</td><td>Grade 10 - Section A</td></tr>
+        <tr><td style="font-weight:600;">Parent/Guardian Name</td><td>Vikram Sharma</td></tr>
+        <tr><td style="font-weight:600;">Registered Parent Email</td><td>parent@example.com</td></tr>
+        <tr><td style="font-weight:600;">Emergency Phone</td><td>+91 98765 43210</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
