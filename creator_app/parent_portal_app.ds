@@ -1,0 +1,100 @@
+/*
+================================================================================
+ZOHO CREATOR APPLICATION DEFINITION SCRIPT
+APPLICATION NAME : Parent Portal - School Management System
+AUTHOR           : School Management System Architecture Team
+DESCRIPTION      : 
+  This is the complete Deluge Application Script for the parent-facing Zoho Creator App.
+  It includes the Parent Identification Logic (filtering by zoho.loginuserid),
+  CRM Integration queries, and Page Dashboard layouts.
+================================================================================
+*/
+
+application "Parent Portal - School Management System"
+{
+    date format = "dd-MMM-yyyy"
+    time zone = "Asia/Kolkata"
+
+    /*
+    ----------------------------------------------------------------------------
+    SECTION 1: PARENT DASHBOARD PAGE DEFINITION (Deluge Script for Creator Page)
+    ----------------------------------------------------------------------------
+    */
+    page Parent_Dashboard
+    {
+        displayname = "Parent Dashboard & Child Academic Portal"
+        icon = "user-check"
+
+        // ON LOAD EVENT SCRIPT FOR ZOHO CREATOR PAGE
+        on load
+        {
+            // 1. Capture Logged-In Parent Email
+            parentEmail = zoho.loginuserid;
+            
+            // 2. Fetch Linked Student Records from Zoho CRM
+            crmStudents = zoho.crm.searchRecords("Contacts", "(Parent_Email:equals:" + parentEmail + ")");
+            
+            if (crmStudents != null && crmStudents.size() > 0)
+            {
+                selectedStudent = crmStudents.get(0);
+                studentId = selectedStudent.get("id");
+                studentName = selectedStudent.get("Full_Name");
+                customStudentId = selectedStudent.get("Student_ID");
+                attPct = selectedStudent.get("Overall_Attendance_Percentage");
+                cumAvg = selectedStudent.get("Cumulative_Academic_Average");
+                riskStatus = selectedStudent.get("At_Risk_Status");
+                
+                // 3. Render HTML Widget Panel in Creator Page
+                info "Logged in Parent: " + parentEmail + " | Student: " + studentName + " (" + customStudentId + ")";
+            }
+            else
+            {
+                info "No student record associated with parent login: " + parentEmail;
+            }
+        }
+    }
+
+    /*
+    ----------------------------------------------------------------------------
+    SECTION 2: ZOHO CRM INTEGRATION FUNCTION (Fetch Child Profile, Attendance, Marks, Fees)
+    ----------------------------------------------------------------------------
+    */
+    functions
+    {
+        string getChildDetailsForParent(string parentUserEmail)
+        {
+            resultMap = Map();
+            
+            // Search CRM Contacts module by Parent Email
+            studentList = zoho.crm.searchRecords("Contacts", "(Parent_Email:equals:" + parentUserEmail + ")");
+            
+            if (studentList != null && studentList.size() > 0)
+            {
+                studentRec = studentList.get(0);
+                studentId = studentRec.get("id");
+                
+                // Extract Subforms from CRM Student Record
+                academicHistory = studentRec.get("Academic_History_Subform");
+                attendanceLogs = studentRec.get("Attendance_History_Subform");
+                examMarks = studentRec.get("Exam_Marks_Subform");
+                
+                // Search Fee Structures in Deals module
+                feeDeals = zoho.crm.searchRecords("Deals", "(Contact_Name:equals:" + studentId + ")");
+                
+                resultMap.put("StudentProfile", studentRec);
+                resultMap.put("AcademicHistory", academicHistory);
+                resultMap.put("AttendanceLogs", attendanceLogs);
+                resultMap.put("ExamMarks", examMarks);
+                resultMap.put("FeeStructures", feeDeals);
+                resultMap.put("Status", "Success");
+            }
+            else
+            {
+                resultMap.put("Status", "No_Child_Found");
+                resultMap.put("Message", "No student record linked to parent email: " + parentUserEmail);
+            }
+            
+            return resultMap.toString();
+        }
+    }
+}
