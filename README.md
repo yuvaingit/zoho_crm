@@ -1,7 +1,7 @@
 # School Management System (Zoho CRM & Zoho Creator Integration)
 
-[![Zoho CRM](https://img.shields.io/badge/Zoho-CRM-blue.svg)](https://crm.zoho.in)
-[![Zoho Creator](https://img.shields.io/badge/Zoho-Creator-orange.svg)](https://creator.zoho.in)
+[![Zoho CRM](https://img.shields.io/badge/Zoho-CRM-blue.svg)](https://crm.zoho.in/crm/org60074293992/tab/Home/begin)
+[![Zoho Creator](https://img.shields.io/badge/Zoho-Creator-orange.svg)](https://creatorapp.zoho.in/yuvasri.nag/my-first-creator-app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 An enterprise-grade **School Management System** built using **Zoho CRM** as the core internal administrative database for school staff and **Zoho Creator** as the secure, parent-facing portal.
@@ -127,5 +127,6 @@ Located in [`deluge_scripts/`](./deluge_scripts):
 
 - **Submission Contact**: `sagar@it-guy.tech`
 - **GitHub Repository**: [https://github.com/yuvaingit/zoho_crm](https://github.com/yuvaingit/zoho_crm)
-- **Zoho CRM Instance**: [https://crm.zoho.in/crm/org60074293992](https://crm.zoho.in/crm/org60074293992)
+- **Live Deployed Webform**: [https://yuvaingit.github.io/zoho_crm/webform/admission_enquiry_form.html](https://yuvaingit.github.io/zoho_crm/webform/admission_enquiry_form.html)
+- **Zoho CRM Instance**: [https://crm.zoho.in/crm/org60074293992/tab/Home/begin](https://crm.zoho.in/crm/org60074293992/tab/Home/begin)
 - **Zoho Creator Parent Application**: [https://creatorapp.zoho.in/yuvasri.nag/my-first-creator-app](https://creatorapp.zoho.in/yuvasri.nag/my-first-creator-app)
