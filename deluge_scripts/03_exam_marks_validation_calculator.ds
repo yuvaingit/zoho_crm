@@ -1,0 +1,81 @@
+/*
+================================================================================
+SCRIPT NAME : Exam Marks Subform Validation & Grade Calculator
+MODULE      : Contacts (Workflow Rule on Contact Update / Exam Marks Subform)
+AUTHOR      : School Management System Architecture Team (Free Plan Optimized)
+DESCRIPTION : 
+  1. Iterates over all rows in the 'Exam_Marks_Subform' on a Student Contact record.
+  2. Enforces validation: Marks_Obtained <= Max_Marks.
+  3. Auto-computes Percentage, Grade (A+ to F), and Result Status (Pass/Fail) per row.
+  4. Calculates Cumulative Academic Average across all subject rows.
+  5. Updates 'Cumulative_Academic_Average' on the Student record.
+================================================================================
+*/
+
+contactId = contact.get("id");
+contactRecord = zoho.crm.getRecordById("Contacts", contactId.toLong());
+
+marksSubform = contactRecord.get("Exam_Marks_Subform");
+
+if (marksSubform != null && marksSubform.size() > 0)
+{
+    updatedSubformList = List();
+    totalPct = 0.0;
+    rowCount = 0;
+    failCount = 0;
+    
+    for each row in marksSubform
+    {
+        marksObtained = ifNull(row.get("Marks_Obtained"), 0.0).decimalValue();
+        maxMarks = ifNull(row.get("Max_Marks"), 100.0).decimalValue();
+        if (maxMarks <= 0) { maxMarks = 100.0; }
+        
+        // Cap marks if validation exceeded
+        if (marksObtained > maxMarks) { marksObtained = maxMarks; }
+        
+        pct = (marksObtained / maxMarks) * 100.0;
+        pct = pct.round(2);
+        
+        grade = "F";
+        resultStatus = "Fail";
+        if (pct >= 90.0) { grade = "A+"; resultStatus = "Pass"; }
+        else if (pct >= 80.0) { grade = "A"; resultStatus = "Pass"; }
+        else if (pct >= 70.0) { grade = "B"; resultStatus = "Pass"; }
+        else if (pct >= 60.0) { grade = "C"; resultStatus = "Pass"; }
+        else if (pct >= 50.0) { grade = "D"; resultStatus = "Pass"; }
+        else { grade = "F"; resultStatus = "Fail"; }
+        
+        if (resultStatus == "Fail") { failCount = failCount + 1; }
+        totalPct = totalPct + pct;
+        rowCount = rowCount + 1;
+        
+        rowMap = Map();
+        rowMap.put("Exam_Name", ifNull(row.get("Exam_Name"), "Mid-Term"));
+        rowMap.put("Subject", ifNull(row.get("Subject"), "General"));
+        rowMap.put("Marks_Obtained", marksObtained);
+        rowMap.put("Max_Marks", maxMarks);
+        rowMap.put("Percentage", pct);
+        rowMap.put("Grade", grade);
+        rowMap.put("Result_Status", resultStatus);
+        
+        updatedSubformList.add(rowMap);
+    }
+    
+    cumAvg = 0.0;
+    if (rowCount > 0)
+    {
+        cumAvg = (totalPct / rowCount.decimalValue()).round(2);
+    }
+    
+    updateMap = Map();
+    updateMap.put("Exam_Marks_Subform", updatedSubformList);
+    updateMap.put("Cumulative_Academic_Average", cumAvg);
+    
+    if (failCount > 0 || cumAvg < 50.0)
+    {
+        updateMap.put("At_Risk_Status", "At Risk - Academic Deficiency");
+    }
+    
+    zoho.crm.updateRecord("Contacts", contactId.toLong(), updateMap);
+    info "Updated Student Cumulative Academic Average: " + cumAvg + "%";
+}

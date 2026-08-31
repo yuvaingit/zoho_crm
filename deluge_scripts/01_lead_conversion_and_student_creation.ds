@@ -1,0 +1,92 @@
+/*
+================================================================================
+SCRIPT NAME : Lead to Student (Contacts) Conversion & Subform Enrollment Creation
+MODULE      : Leads (Workflow Rule on Lead Status update to "Admission Confirmed")
+AUTHOR      : School Management System Architecture Team (Free Plan Optimized)
+DESCRIPTION : 
+  1. Triggers when a Lead status is changed to "Admission Confirmed".
+  2. Auto-generates a unique Student ID (Format: STU-YYYY-XXXX).
+  3. Creates or updates the Student record in the 'Contacts' module.
+  4. Populates Parent Email, Phone, and Parent Name.
+  5. Adds an entry into the 'Academic_History_Subform' inside the Contacts record.
+================================================================================
+*/
+
+leadId = lead.get("id");
+leadDetails = zoho.crm.getRecordById("Leads", leadId.toLong());
+
+leadStatus = leadDetails.get("Lead_Status");
+if (leadStatus == "Admission Confirmed" || leadStatus == "Confirmed")
+{
+    firstName = ifNull(leadDetails.get("First_Name"), "");
+    lastName = ifNull(leadDetails.get("Last_Name"), "");
+    studentEmail = ifNull(leadDetails.get("Email"), "");
+    studentPhone = ifNull(leadDetails.get("Phone"), "");
+    dob = ifNull(leadDetails.get("Date_of_Birth"), zoho.currentdate.toString("yyyy-MM-dd"));
+    
+    // Parent Info
+    parentName = ifNull(leadDetails.get("Parent_Name"), firstName + "'s Parent");
+    parentEmail = ifNull(leadDetails.get("Parent_Email"), studentEmail);
+    parentPhone = ifNull(leadDetails.get("Parent_Phone"), studentPhone);
+    
+    // Academic Info
+    applyingClass = ifNull(leadDetails.get("Applying_Class"), "Grade 10");
+    academicYear = ifNull(leadDetails.get("Academic_Year"), zoho.currentdate.toString("yyyy") + "-" + (zoho.currentdate.getYear() + 1).toString());
+
+    // --------------------------------------------------------------------------
+    // STEP 1: Generate Unique Student ID (Format: STU-YYYY-XXXX)
+    // --------------------------------------------------------------------------
+    currentYearStr = zoho.currentdate.toString("yyyy");
+    searchQuery = "(Student_ID:starts_with:STU-" + currentYearStr + ")";
+    existingStudents = zoho.crm.searchRecords("Contacts", searchQuery);
+    studentCount = 1;
+    if (existingStudents != null && existingStudents.size() > 0)
+    {
+        studentCount = existingStudents.size() + 1;
+    }
+    
+    formattedNumber = studentCount.toString();
+    if (formattedNumber.length() == 1) { formattedNumber = "000" + formattedNumber; }
+    else if (formattedNumber.length() == 2) { formattedNumber = "00" + formattedNumber; }
+    else if (formattedNumber.length() == 3) { formattedNumber = "0" + formattedNumber; }
+    
+    generatedStudentId = "STU-" + currentYearStr + "-" + formattedNumber;
+
+    // --------------------------------------------------------------------------
+    // STEP 2: Create Contact (Student Profile)
+    // --------------------------------------------------------------------------
+    contactMap = Map();
+    contactMap.put("Student_ID", generatedStudentId);
+    contactMap.put("First_Name", firstName);
+    contactMap.put("Last_Name", lastName);
+    contactMap.put("Email", studentEmail);
+    contactMap.put("Phone", studentPhone);
+    contactMap.put("Date_of_Birth", dob);
+    contactMap.put("Parent_Name", parentName);
+    contactMap.put("Parent_Email", parentEmail);
+    contactMap.put("Parent_Phone", parentPhone);
+    contactMap.put("Overall_Attendance_Percentage", 100.0);
+    contactMap.put("At_Risk_Status", "Normal");
+
+    // Add Initial Academic History Entry in Subform
+    subformRow = Map();
+    subformRow.put("Academic_Year", academicYear);
+    subformRow.put("Class", applyingClass);
+    subformRow.put("Section", "Section A");
+    subformRow.put("Roll_Number", "R-" + generatedStudentId.replaceAll("STU-", ""));
+    subformRow.put("Promotion_Status", "Active Enrolled");
+
+    subformList = List();
+    subformList.add(subformRow);
+    contactMap.put("Academic_History_Subform", subformList);
+
+    createResp = zoho.crm.createRecord("Contacts", contactMap);
+    info "Student Contact Record Created: " + createResp;
+
+    // --------------------------------------------------------------------------
+    // STEP 3: Update Lead with Converted Student ID
+    // --------------------------------------------------------------------------
+    leadUpdateMap = Map();
+    leadUpdateMap.put("Converted_Student_ID", generatedStudentId);
+    zoho.crm.updateRecord("Leads", leadId.toLong(), leadUpdateMap);
+}

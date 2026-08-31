@@ -1,0 +1,74 @@
+/*
+================================================================================
+SCRIPT NAME : Subform Attendance Duplicate Validator & Attendance % Aggregator
+MODULE      : Contacts (Workflow Rule on Contact Update / Attendance Subform)
+AUTHOR      : School Management System Architecture Team (Free Plan Optimized)
+DESCRIPTION : 
+  1. Triggers whenever Attendance Subform is edited on a Contact (Student) record.
+  2. Reads all rows in the 'Attendance_History_Subform'.
+  3. Validates duplicate entries for the same date.
+  4. Calculates Attendance % = (Present Days / Total Days) * 100.
+  5. Updates 'Overall_Attendance_Percentage' and auto-flags 'At_Risk_Status' if < 75%.
+================================================================================
+*/
+
+contactId = contact.get("id");
+contactRecord = zoho.crm.getRecordById("Contacts", contactId.toLong());
+
+attSubform = contactRecord.get("Attendance_History_Subform");
+
+if (attSubform != null && attSubform.size() > 0)
+{
+    totalDays = 0;
+    presentDays = 0;
+    dateTrackerList = List();
+    
+    for each row in attSubform
+    {
+        attDate = row.get("Attendance_Date");
+        attStatus = row.get("Status");
+        
+        if (attDate != null)
+        {
+            // Check for duplicate date in subform
+            if (dateTrackerList.contains(attDate))
+            {
+                info "WARNING: Duplicate attendance entry on date " + attDate + " for Contact ID: " + contactId;
+            }
+            else
+            {
+                dateTrackerList.add(attDate);
+            }
+            
+            totalDays = totalDays + 1;
+            if (attStatus == "Present" || attStatus == "Late")
+            {
+                presentDays = presentDays + 1;
+            }
+        }
+    }
+    
+    // Compute Attendance %
+    attPercentage = 100.0;
+    if (totalDays > 0)
+    {
+        attPercentage = (presentDays.decimalValue() / totalDays.decimalValue()) * 100.0;
+        attPercentage = attPercentage.round(2);
+    }
+    
+    // Update Contact Record
+    updateMap = Map();
+    updateMap.put("Overall_Attendance_Percentage", attPercentage);
+    
+    if (attPercentage < 75.0)
+    {
+        updateMap.put("At_Risk_Status", "At Risk - Low Attendance");
+    }
+    else
+    {
+        updateMap.put("At_Risk_Status", "Normal");
+    }
+    
+    zoho.crm.updateRecord("Contacts", contactId.toLong(), updateMap);
+    info "Updated Contact Attendance %: " + attPercentage + "%";
+}

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Management System - Online Admission Enquiry Form</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31103f 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #06b6d4;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+      color: var(--text-dark);
+    }
+
+    .form-container {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      width: 100%;
+      max-width: 720px;
+      padding: 48px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: rgba(79, 70, 229, 0.1);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .form-header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .form-header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 28px 0 16px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .form-container { padding: 28px; }
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .form-group label span {
+      color: #ef4444;
+    }
+
+    .form-control {
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      color: var(--text-dark);
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary) 0%, #3730a3 100%);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      margin-top: 12px;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(79, 70, 229, 0.4);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="form-container">
+    <div class="form-header">
+      <span class="badge">Admissions 2026–2027</span>
+      <h1>Student Admission Enquiry</h1>
+      <p>Submit your enquiry directly to the school admissions team</p>
+    </div>
+
+    <!-- Zoho CRM Lead Webform Submission Form -->
+    <form id="crmAdmissionForm" action="https://crm.zoho.com/crm/WebToLeadForm" method="POST" accept-charset="UTF-8">
+      
+      <!-- Zoho CRM Mandatory Webform Hidden Fields -->
+      <input type="text" style="display:none;" name="xnQsjsdp" value="YOUR_ZOHO_CRM_PUBLIC_KEY"/>
+      <input type="hidden" name="zc_gad" id="zc_gad" value=""/>
+      <input type="text" style="display:none;" name="xmIipdn" value="YOUR_ZOHO_CRM_FORM_KEY"/>
+      <input type="text" style="display:none;" name="actionType" value="TGVhZHM="/>
+      <input type="text" style="display:none;" name="returnURL" value="https://school.example.com/thank-you.html"/>
+      
+      <!-- Lead Source hidden field -->
+      <input type="hidden" name="Lead Source" value="Webform Admission Enquiry"/>
+      <input type="hidden" name="Lead Status" value="New Enquiry"/>
+
+      <!-- SECTION 1: Student Information -->
+      <div class="section-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        Student Information
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="First_Name">Student First Name <span>*</span></label>
+          <input type="text" id="First_Name" name="First Name" class="form-control" placeholder="e.g. Rahul" required />
+        </div>
+        <div class="form-group">
+          <label for="Last_Name">Student Last Name <span>*</span></label>
+          <input type="text" id="Last_Name" name="Last Name" class="form-control" placeholder="e.g. Sharma" required />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="Date_of_Birth">Date of Birth <span>*</span></label>
+          <input type="date" id="Date_of_Birth" name="Date of Birth" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="Gender">Gender</label>
+          <select id="Gender" name="Gender" class="form-control">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SECTION 2: Parent / Guardian Details -->
+      <div class="section-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-3-3.87M9 20v-2a4 4 0 013-3.87M12 3a4 4 0 100 8 4 4 0 000-8z"></path></svg>
+        Parent / Guardian Contact Details
+      </div>
+
+      <div class="form-group">
+        <label for="Parent_Name">Parent / Guardian Full Name <span>*</span></label>
+        <input type="text" id="Parent_Name" name="Parent Name" class="form-control" placeholder="e.g. Vikram Sharma" required />
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="Email">Parent Email Address <span>*</span></label>
+          <input type="email" id="Email" name="Email" class="form-control" placeholder="e.g. parent@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="Phone">Mobile / Phone Number <span>*</span></label>
+          <input type="tel" id="Phone" name="Phone" class="form-control" placeholder="e.g. +91 98765 43210" required />
+        </div>
+      </div>
+
+      <!-- SECTION 3: Academic Seeking -->
+      <div class="section-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"></path><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
+        Academic Preferences
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="Academic_Year">Target Academic Year <span>*</span></label>
+          <select id="Academic_Year" name="Academic Year" class="form-control" required>
+            <option value="2026-2027">2026–2027</option>
+            <option value="2027-2028">2027–2028</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="Applying_Class">Class Applying For <span>*</span></label>
+          <select id="Applying_Class" name="Applying Class" class="form-control" required>
+            <option value="">Select Grade Level</option>
+            <option value="Grade 1">Grade 1</option>
+            <option value="Grade 2">Grade 2</option>
+            <option value="Grade 3">Grade 3</option>
+            <option value="Grade 4">Grade 4</option>
+            <option value="Grade 5">Grade 5</option>
+            <option value="Grade 6">Grade 6</option>
+            <option value="Grade 7">Grade 7</option>
+            <option value="Grade 8">Grade 8</option>
+            <option value="Grade 9">Grade 9</option>
+            <option value="Grade 10">Grade 10</option>
+            <option value="Grade 11">Grade 11</option>
+            <option value="Grade 12">Grade 12</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="Description">Previous School / Remarks</label>
+        <textarea id="Description" name="Description" class="form-control" placeholder="Mention previous school attended, hobbies, or specific queries..."></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn">Submit Admission Enquiry</button>
+
+      <p class="footer-note">🔒 Your information is securely submitted directly to the School Management CRM.</p>
+    </form>
+  </div>
+
+  <script>
+    // Client-side Validation & Dynamic Enhancements
+    document.getElementById('crmAdmissionForm').addEventListener('submit', function(e) {
+      const email = document.getElementById('Email').value;
+      const phone = document.getElementById('Phone').value;
+      
+      if (!email.includes('@') || !email.includes('.')) {
+        alert('Please enter a valid email address.');
+        e.preventDefault();
+        return false;
+      }
+      
+      if (phone.trim().length < 8) {
+        alert('Please enter a valid contact phone number.');
+        e.preventDefault();
+        return false;
+      }
+    });
+  </script>
+</body>
+</html>

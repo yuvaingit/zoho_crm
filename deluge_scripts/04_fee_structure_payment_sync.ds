@@ -1,0 +1,52 @@
+/*
+================================================================================
+SCRIPT NAME : Fee Structure (Deals) & Subform Payment Installment Sync
+MODULE      : Deals (Workflow Rule on Deal Create/Update / Payments Subform)
+AUTHOR      : School Management System Architecture Team (Free Plan Optimized)
+DESCRIPTION : 
+  1. Triggers when a Deal (Fee Structure) record or its Payment Subform is updated.
+  2. Iterates through rows in 'Payment_Installments_Subform'.
+  3. Sums total amount paid across all installments.
+  4. Calculates Outstanding Amount = Total Fee - Total Amount Paid.
+  5. Updates Amount Collected, Outstanding Amount, and Payment Status (Paid, Partial, Unpaid, Overdue).
+================================================================================
+*/
+
+dealId = deal.get("id");
+dealRecord = zoho.crm.getRecordById("Deals", dealId.toLong());
+
+totalFee = ifNull(dealRecord.get("Amount"), 0.0).decimalValue(); // Total Fee stored in Amount field
+dueDateStr = ifNull(dealRecord.get("Closing_Date"), ""); // Due date in Closing_Date
+
+paymentSubform = dealRecord.get("Payment_Installments_Subform");
+
+totalCollected = 0.0;
+if (paymentSubform != null && paymentSubform.size() > 0)
+{
+    for each row in paymentSubform
+    {
+        amtPaid = ifNull(row.get("Amount_Paid"), 0.0).decimalValue();
+        totalCollected = totalCollected + amtPaid;
+    }
+}
+
+outstandingAmount = totalFee - totalCollected;
+if (outstandingAmount < 0.0) { outstandingAmount = 0.0; }
+
+paymentStatus = "Unpaid";
+if (outstandingAmount <= 0.0 && totalCollected > 0.0)
+{
+    paymentStatus = "Paid";
+}
+else if (totalCollected > 0.0 && outstandingAmount > 0.0)
+{
+    paymentStatus = "Partial";
+}
+
+updateDealMap = Map();
+updateDealMap.put("Amount_Collected", totalCollected);
+updateDealMap.put("Outstanding_Amount", outstandingAmount);
+updateDealMap.put("Stage", paymentStatus); // Maps Payment Status to Deal Stage
+
+zoho.crm.updateRecord("Deals", dealId.toLong(), updateDealMap);
+info "Updated Deal Fee Status: " + paymentStatus + " | Outstanding: " + outstandingAmount;

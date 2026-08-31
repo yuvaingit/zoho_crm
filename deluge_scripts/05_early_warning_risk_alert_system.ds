@@ -1,0 +1,95 @@
+/*
+================================================================================
+ADDITIONAL FEATURE IMPLEMENTATION (Free Plan Optimized)
+SCRIPT NAME : Automated Student Early Warning & Performance Risk Alert System
+MODULE      : Contacts (Students) / Scheduled Functions
+AUTHOR      : School Management System Architecture Team
+================================================================================
+*/
+
+activeContacts = zoho.crm.searchRecords("Contacts", "(Email:not_equal:null)");
+
+if (activeContacts != null && activeContacts.size() > 0)
+{
+    for each contactRec in activeContacts
+    {
+        contactId = contactRec.get("id");
+        studentName = ifNull(contactRec.get("Full_Name"), ifNull(contactRec.get("Last_Name"), "Student"));
+        customStudentId = ifNull(contactRec.get("Student_ID"), "STU-0000");
+        parentEmail = ifNull(contactRec.get("Parent_Email"), "");
+        parentName = ifNull(contactRec.get("Parent_Name"), "Parent");
+        attPct = ifNull(contactRec.get("Overall_Attendance_Percentage"), 100.0).decimalValue();
+        cumAvg = ifNull(contactRec.get("Cumulative_Academic_Average"), 100.0).decimalValue();
+        
+        isAtRisk = false;
+        riskReasons = List();
+        
+        // VECTOR 1: Attendance Deficit (< 75%)
+        if (attPct < 75.0)
+        {
+            isAtRisk = true;
+            riskReasons.add("Attendance below 75% threshold (Current: " + attPct + "%)");
+        }
+        
+        // VECTOR 2: Academic Average (< 50%)
+        if (cumAvg < 50.0)
+        {
+            isAtRisk = true;
+            riskReasons.add("Cumulative Academic Average below 50% (Current: " + cumAvg + "%)");
+        }
+        
+        // VECTOR 3: Fee Overdue Check in Deals
+        linkedDeals = zoho.crm.searchRecords("Deals", "((Contact_Name:equals:" + contactId + ") and (Stage:equals:Overdue))");
+        if (linkedDeals != null && linkedDeals.size() > 0)
+        {
+            isAtRisk = true;
+            riskReasons.add("Overdue Fee Installment Pending");
+        }
+
+        // TRIGGER ALERTS IF AT RISK
+        if (isAtRisk)
+        {
+            info "FLAGGED AT RISK: " + studentName + " (" + customStudentId + "). Reasons: " + riskReasons.toString();
+            
+            // 1. Update Contact Status
+            updateMap = Map();
+            updateMap.put("At_Risk_Status", "At Risk");
+            zoho.crm.updateRecord("Contacts", contactId.toLong(), updateMap);
+            
+            // 2. Create Follow-up Task for Teacher
+            taskMap = Map();
+            taskMap.put("Subject", "Early Intervention Counselling: " + studentName + " (" + customStudentId + ")");
+            taskMap.put("Description", "Automated Risk Triggered:\n" + riskReasons.toString());
+            taskMap.put("Due_Date", zoho.currentdate.addDay(3).toString("yyyy-MM-dd"));
+            taskMap.put("SEModule", "Contacts");
+            taskMap.put("What_Id", contactId.toLong());
+            taskMap.put("Priority", "High");
+            taskMap.put("Status", "Not Started");
+            zoho.crm.createRecord("Tasks", taskMap);
+            
+            // 3. Send HTML Email to Parent
+            if (parentEmail != "")
+            {
+                htmlBody = "<h2>School Management System - Student Early Warning Alert</h2>";
+                htmlBody = htmlBody + "<p>Dear " + parentName + ",</p>";
+                htmlBody = htmlBody + "<p>This is an automated alert regarding your child, <strong>" + studentName + "</strong> (ID: " + customStudentId + ").</p>";
+                htmlBody = htmlBody + "<p>Areas requiring immediate attention:</p><ul>";
+                
+                for each reason in riskReasons
+                {
+                    htmlBody = htmlBody + "<li><span style='color:#d9534f; font-weight:bold;'>" + reason + "</span></li>";
+                }
+                
+                htmlBody = htmlBody + "</ul><p>Please check the Parent Portal (Zoho Creator) or contact the school office.</p>";
+                
+                sendmail
+                [
+                    from : zoho.adminemail
+                    to : parentEmail
+                    subject : "Notice: Academic & Attendance Alert for " + studentName
+                    message : htmlBody
+                ]
+            }
+        }
+    }
+}
